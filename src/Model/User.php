@@ -52,6 +52,20 @@ class User implements \JsonSerializable
         );    
     }
 
+    public static function createFromArray(array $userData): self {
+        return new self(
+            null,
+            $userData['firstname'],
+            $userData['middlename'],
+            $userData['lastname'],
+            $userData['birthday'],
+            $userData['gender'],
+            $userData['email'],
+            $userData['phone'],
+            $userData['avatar']
+        );
+    }
+
     public function jsonSerialize(): array
     {
         return [

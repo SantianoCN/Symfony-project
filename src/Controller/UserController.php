@@ -13,6 +13,8 @@ use App\Model\User;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use File;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Flex\Response;
 
 final class UserController extends AbstractController
 {
@@ -83,5 +85,46 @@ final class UserController extends AbstractController
         file_put_contents($uploadDir . $fileName . $userId . $extension, $fileContent);
         
         return $this->redirectToRoute('user_profile', ['id' => $userId]);
+    }
+
+    #[Route('/prfile/{id}/edit')]
+    public function edit(Request $request, int $id) : JsonResponse {
+        $json = $request->getContent();
+        $data = json_decode($json, true);
+        
+        if (!$data) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Bad request'
+            ], 400);
+        }
+        $result = $this->userTable->edit($id, $data);
+        if ($result->success) {
+            return new JsonResponse([
+                'success' => true, 
+                'message' => $result->message
+            ], 200);
+        } else {
+            return new JsonResponse([
+                'success' => false,
+                'message' => $result->message 
+            ], $result->serverError ? 500 : 404);
+        }
+    }
+
+    #[Route('/profile/{id}/delete', name: 'user-delete', methods: ['DELETE', 'POST'])]
+    public function delete(int $id): JsonResponse
+    {
+        $isDeleted = $this->userTable->delete($id);
+        if ($isDeleted) {
+            return new JsonResponse([
+                'success' => true,
+                'message' => 'User deleted successfully'
+            ]);
+        }
+        return new JsonResponse([
+            'success' => false,
+            'message' => 'User not found'
+        ], 404);
     }
 }

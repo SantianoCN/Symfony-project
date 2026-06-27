@@ -3,6 +3,18 @@
 namespace App\Table;
 use App\Model\User;
 use PDO;
+use PDOException;
+
+class UserActionResault {
+    public function __construct(bool $success, string $message, bool $serverError = true) {
+        $this->success = $success;
+        $this->message = $message;
+        $this->serverError = $serverError;
+    }
+    public bool $success;
+    public string $message;
+    public bool $serverError;
+};
 
 class UserTable
 {
@@ -68,5 +80,37 @@ class UserTable
             $userData['avatar_path']     
         );
         return $user;
+    }
+
+    function edit(int $id, array $updateUserData): UserActionResault {
+        $getQuery = 'SELECT * FROM user WHERE id=:user_id';
+        $stmt = $this->pdo->prepare($getQuery);
+        $stmt->execute([':user_id' => $id]);
+        $userData = $stmt->fetch();
+        
+        if (!$userData) {
+            return new UserActionResault(false, 'User not found', false);
+        }
+
+        foreach($userData as $key => $value) {
+            if (isset($updateUserData[$key]) && $updateUserData[$key] !== $value) {
+                $userData[$key] = $updateUserData[$key];
+            }
+        }
+        $user = User::createFromArray($userData);
+        $this->save($user);
+        return new UserActionResault(true, 'User has been updated');
+    }
+
+    function delete(int $id): bool {
+        $query = 'DELETE FROM user WHERE user_id = :user_id';
+        $stmt = $this->pdo->prepare($query);
+        try {
+            $stmt->execute([':user_id' => $id]);
+            return true;
+        } catch (PDOException $ex) {
+            echo $ex;
+            return false;
+        }
     }
 }

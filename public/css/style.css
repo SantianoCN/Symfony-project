@@ -13,6 +13,7 @@ body {
 }
 
 .card {
+    min-width: 20vw;
     background: var(--color-background-primary);
     border: 0.5px solid var(--color-border-tertiary);
     border-radius: var(--border-radius-lg);
@@ -63,14 +64,24 @@ h2 {
     color: var(--color-text-tertiary);
 }
 
-.form-group input,
-.form-group select {
+input, select {
     color: rgb(228, 205, 162);
     background-color: rgb(61, 59, 59);
     font-size: 14px;
     padding: 8px 10px;
     border: 1px solid var(--color-border-tertiary);
     border-radius: var(--border-radius-sm);
+}
+
+input[type="file"]::file-selector-button {
+    background-color: rgb(228, 217, 197);
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: 600;
+    color: rgb(66, 63, 55);
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    width: 3rem;
 }
 
 .btn-primary {
@@ -89,6 +100,97 @@ h2 {
     transition: transform 0.2s ease, background-position 0.5s ease-in-out;
 }
 
+.btn-group {
+    display: flex;
+    width: 100%;
+}
+
+.btn-edit {
+    flex: 1;
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px;
+    background-image: linear-gradient(45deg, #61461d, #743325);
+    color: rgb(237, 209, 209);
+    background-size: 300% 200%; 
+    border: none;
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    transform: scale(1);
+    transition: flex 0.2s ease, background-position 0.5s ease-in-out;
+}
+
+.label-avatar {
+    display: none;
+    font-size: 14px;
+}
+
+.info-item_avatar__p {
+    display: none;
+}
+
+.btn-edit.apply {
+    transform: scale(1);
+    transition: transform 0.2s ease, background-position 0.5s ease-in-out;
+    background-image: linear-gradient(45deg, #69623a, #1d3c30);
+}
+
+.btn-edit.apply:hover {
+    transform: scale(1.05);
+    transition: transform 0.1s ease, background-position 0.5s ease-in-out;
+    background-image: linear-gradient(45deg, #69623a, #1d3c30);
+}
+
+.btn-delete {
+    text-align: center;
+    flex: 1;
+    font-family: 'Times New Roman', Times, serif;
+    background-color: #6a3327;
+    margin-top: 32px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+    color: #EEEDFE;
+    transition: color 0.4s ease-in; 
+}
+
+.btn-delete:hover {
+    color: rgb(255, 62, 62);
+    transition: color 0.4s ease-in; 
+}
+
+.btn-back {
+    flex: 1;
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px;
+    background-image: linear-gradient(45deg, #32322b, #302828);
+    color: rgb(237, 209, 209);
+    background-size: 300% 300%; 
+    border: none;
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    transition: flex 0.2s ease, background-position 0.2s ease-in-out;
+}
+
+.btn-back:hover {
+    flex: 1.8;
+    transition: flex 0.2s ease, background-position 0.5s ease-in-out;;
+    background-position: 100% 100%; 
+}
+
+.btn-edit:hover {
+    flex: 1.4;
+    right: 0;
+    width: 50%;
+    transition: flex 0.2s ease, background-position 0.5s ease-in-out;;
+    background-position: 100% 100%; 
+}
 
 .btn-primary:hover {
     transform: scale(1.05);
