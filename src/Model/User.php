@@ -18,7 +18,7 @@ class User implements \JsonSerializable
     public function __construct(
         ?int $id,
         string $firstName,
-        string $middleName,
+        string $middleName, 
         string $lastName,
         string $birthday,
         string $gender,
@@ -48,7 +48,7 @@ class User implements \JsonSerializable
             $request->request->get('gender'),
             $request->request->get('email'),
             $request->request->get('phone'),
-            $request->request->get('icon')
+            $request->request->get('avatar')
         );    
     }
 

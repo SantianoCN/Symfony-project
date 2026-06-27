@@ -13,7 +13,7 @@
     <div class="container">
         <div class="card">
             <h2>Sign up</h2>
-            <form class="register-form" action="/register" method="post">
+            <form class="register-form" action="/register" method="post" enctype="multipart/form-data">
                 <div class="form-grid">
                     <div class="form-group">
                         <label>First name</label>
@@ -48,12 +48,12 @@
                         <input name="phone" type="tel" placeholder="+7 (999) 123-45-67">
                     </div>
                     <div class="form-group">
-                        <label>Icon <span class="optional">additional</span></label>
-                        <input name="icon" type="text" placeholder="/avatars/photo.jpg">
+                        <label>Avatar <span class="optional">additional</span></label>
+                        <input name="avatar" type="file" accept="image/png, image/jpeg, image/gif" placeholder="upload file (.png)">
                     </div>
                 </div>
                 <button type="submit" class="btn-primary">
-                    <i class="ti ti-user-plus"></i> Зарегистрировать
+                    <i class="ti ti-user-plus"></i> Register
                 </button>
             </form>
         </div>

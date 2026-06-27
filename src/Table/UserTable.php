@@ -7,6 +7,7 @@ use PDO;
 class UserTable
 {
     private \PDO $pdo;
+
     public function __construct(PDO $pdo) {
         $this->pdo = $pdo;
     }
@@ -27,6 +28,17 @@ class UserTable
             ':avatar_path' =>$user->getAvatarPath()
         ]);
         $lastId = $this->pdo->lastInsertId();
+        
+        $sql_update_query = 'UPDATE `user` 
+            SET avatar_path=:avatar_path
+            WHERE user_id=:user_id';
+        $stmt = $this->pdo->prepare($sql_update_query);
+        $stmt->execute([
+            ':user_id' => $lastId,
+            ':avatar_path' => explode(".", $user->getAvatarPath())[0] 
+                . $lastId . '.' 
+                . explode(".", $user->getAvatarPath())[1]
+        ]);
 
         return $lastId;
     }
@@ -53,7 +65,7 @@ class UserTable
             $userData['gender'],               
             $userData['email'],                
             $userData['phone'],               
-            $userData['avatar_path']          
+            $userData['avatar_path']     
         );
         return $user;
     }

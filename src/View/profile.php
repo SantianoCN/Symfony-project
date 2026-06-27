@@ -20,7 +20,7 @@
                 <div class="user-profile">
                     <div class="avatar">
                         <?php if ($user->getAvatarPath()): ?>
-                            <img src="<?php echo htmlspecialchars($user->getAvatarPath()); ?>" 
+                            <img src="/uploads/<?php echo htmlspecialchars($user->getAvatarPath()); ?>" 
                                  alt="Avatar" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
                         <?php else: ?>
                             <?php echo htmlspecialchars(substr($user->getFirstName(), 0, 1) . substr($user->getLastName(), 0, 1)); ?>
@@ -28,7 +28,6 @@
                     </div>
                     <div>
                         <h3><?php echo htmlspecialchars($user->getFirstName() . ' ' . $user->getLastName()); ?></h3>
-                        <p class="id">ID: <?php echo htmlspecialchars($user->getId()); ?></p>
                     </div>
                 </div>
 
