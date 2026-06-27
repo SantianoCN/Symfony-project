@@ -4,7 +4,6 @@ namespace App\Services;
 
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use PDO;
-use PDOException;
 
 
 class DatabaseService {

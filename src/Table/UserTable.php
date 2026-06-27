@@ -1,9 +1,8 @@
 <?php
 
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+namespace App\Table;
+use App\Model\User;
 use PDO;
-use PDOException;
-use User;
 
 class UserTable
 {

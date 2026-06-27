@@ -1,5 +1,6 @@
 <?php
 
+namespace App\Model;
 use Symfony\Component\HttpFoundation\Request;
 
 class User implements \JsonSerializable

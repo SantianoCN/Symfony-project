@@ -8,8 +8,8 @@ use Symfony\Component\HttpFoundation\Request;
 use App\Services\DatabaseService as ServicesDatabaseService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
-use UserTable;
-use User;
+use App\Table\UserTable;
+use App\Model\User;
 
 final class UserController extends AbstractController
 {

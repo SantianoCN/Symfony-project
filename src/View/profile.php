@@ -1,3 +1,8 @@
+<?php
+/**
+ * @var \App\Model\User|null $user
+ */
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
