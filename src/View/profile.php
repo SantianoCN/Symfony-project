@@ -64,12 +64,12 @@
                     <div class="info-item">
                         <span class="label">Email</span>
                         <p class="info-item_email__p"><?php echo htmlspecialchars($user->getEmail()); ?></p>
-                        <input class="info-item_email__input" name="firstname" type="text">
+                        <input class="info-item_email__input" name="firstname" type="email">
                     </div>
                     <div class="info-item">
                         <span class="label">Phone</span>
                         <p class="info-item_phone__p"><?php echo htmlspecialchars($user->getPhone() ?: '—'); ?></p>
-                        <input class="info-item_phone__input" name="firstname" type="text">
+                        <input class="info-item_phone__input" name="firstname" type="tel">
                     </div>
                     <div class="info-item">
                         <span class="label-avatar">Avatar</span>
@@ -81,6 +81,7 @@
                 <div class="btn-group">
                     <a href="/signup" class="btn-back" style="text-align:center;display:block;text-decoration:none;">← Back</a>
                     <button class="btn-edit">Edit profile</button>
+                    <button class="btn-apply">Save changes</button>
                 </div>
                 <div class="btn-group">
                     <button href="/delete/<?= $user->getId()?>" class="btn-delete">Delete account</button>

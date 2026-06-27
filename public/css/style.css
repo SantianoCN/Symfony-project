@@ -111,14 +111,21 @@ input[type="file"]::file-selector-button {
     font-size: 14px;
     font-weight: 500;
     padding: 10px;
-    background-image: linear-gradient(45deg, #61461d, #743325);
+    background-image: linear-gradient(45deg, #743325, #69623a);
     color: rgb(237, 209, 209);
-    background-size: 300% 200%; 
+    background-size: 100% 100%; 
     border: none;
-    border-radius: var(--border-radius-sm);
     cursor: pointer;
     transform: scale(1);
     transition: flex 0.2s ease, background-position 0.5s ease-in-out;
+}
+
+.btn-edit:hover {
+    flex: 1.4;
+    right: 0;
+    width: 50%;
+    transition: flex 0.2s ease, background-size 0.5s ease-in-out;;
+    background-size: 200% 300%; 
 }
 
 .label-avatar {
@@ -130,15 +137,25 @@ input[type="file"]::file-selector-button {
     display: none;
 }
 
-.btn-edit.apply {
+.btn-apply {
+    flex: 1;
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px;
     transform: scale(1);
-    transition: transform 0.2s ease, background-position 0.5s ease-in-out;
-    background-image: linear-gradient(45deg, #69623a, #1d3c30);
+    color: rgb(237, 209, 209);
+    border: none;
+    cursor: pointer;
+    background-size: 100% 100%; 
+    transition: flex 0.2s ease, background-position 0.5s ease-in-out;
+    background-image: linear-gradient(45deg, #69623a, #15392c);
 }
 
-.btn-edit.apply:hover {
-    transform: scale(1.05);
-    transition: transform 0.1s ease, background-position 0.5s ease-in-out;
+.btn-apply:hover {
+    flex: 1.5;
+    background-size: 100% 400%;  
+    transition: flex 0.1s ease, background-size 0.5s ease-in-out;
     background-image: linear-gradient(45deg, #69623a, #1d3c30);
 }
 
@@ -180,14 +197,6 @@ input[type="file"]::file-selector-button {
 
 .btn-back:hover {
     flex: 1.8;
-    transition: flex 0.2s ease, background-position 0.5s ease-in-out;;
-    background-position: 100% 100%; 
-}
-
-.btn-edit:hover {
-    flex: 1.4;
-    right: 0;
-    width: 50%;
     transition: flex 0.2s ease, background-position 0.5s ease-in-out;;
     background-position: 100% 100%; 
 }

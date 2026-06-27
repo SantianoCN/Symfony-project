@@ -87,7 +87,7 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('user_profile', ['id' => $userId]);
     }
 
-    #[Route('/prfile/{id}/edit')]
+    #[Route('/profile/{id}/edit')]
     public function edit(Request $request, int $id) : JsonResponse {
         $json = $request->getContent();
         $data = json_decode($json, true);

@@ -83,23 +83,50 @@ class UserTable
     }
 
     function edit(int $id, array $updateUserData): UserActionResault {
-        $getQuery = 'SELECT * FROM user WHERE id=:user_id';
+        $getQuery = 'SELECT * FROM user WHERE user_id=:user_id';
         $stmt = $this->pdo->prepare($getQuery);
         $stmt->execute([':user_id' => $id]);
-        $userData = $stmt->fetch();
+        $userData = $stmt->fetch(PDO::FETCH_ASSOC);
         
         if (!$userData) {
             return new UserActionResault(false, 'User not found', false);
         }
-
+    
+        $updateQuery = 'UPDATE user SET ';
+        $firstParam = true;
+        $changesCount = 0;
+        $params = [];
+        
         foreach($userData as $key => $value) {
             if (isset($updateUserData[$key]) && $updateUserData[$key] !== $value) {
                 $userData[$key] = $updateUserData[$key];
+                
+                if (!$firstParam) {
+                    $updateQuery .= ', ';
+                }
+                
+                $updateQuery .= $key . ' = :' . $key;
+                $params[':' . $key] = $updateUserData[$key];
+                
+                $firstParam = false;
+                $changesCount++;
             }
         }
-        $user = User::createFromArray($userData);
-        $this->save($user);
-        return new UserActionResault(true, 'User has been updated');
+        
+        if ($changesCount === 0) {
+            return new UserActionResault(true, 'Nothing to update');
+        }
+        
+        $updateQuery .= " WHERE user_id = :user_id";
+        $params[':user_id'] = $id;
+        
+        try {
+            $stmt = $this->pdo->prepare($updateQuery);
+            $stmt->execute($params);
+            return new UserActionResault(true, 'User has been updated');
+        } catch (PDOException $ex) {
+            return new UserActionResault(false, $ex->getMessage(), true);
+        }
     }
 
     function delete(int $id): bool {
