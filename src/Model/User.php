@@ -58,7 +58,7 @@ class User implements \JsonSerializable
             $userData['firstname'],
             $userData['middlename'],
             $userData['lastname'],
-            $userData['birthday'],
+            $userData['birthdate'],
             $userData['gender'],
             $userData['email'],
             $userData['phone'],

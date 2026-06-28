@@ -2,6 +2,7 @@
 
 namespace App\Table;
 use App\Model\User;
+use ArrayAccess;
 use DateTime;
 use Exception;
 use PDO;
@@ -24,6 +25,13 @@ class UserTable
 
     public function __construct(PDO $pdo) {
         $this->pdo = $pdo;
+    }
+
+    function getAll(): array {
+        $getQuery = 'SELECT user_id, first_name, last_name, avatar_path FROM user';
+        $stmt = $this->pdo->prepare($getQuery);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     function save(User $user): int

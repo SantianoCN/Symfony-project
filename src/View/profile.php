@@ -19,13 +19,11 @@
     <div class="container">
         <div class="card">
             <h2>Profile</h2>
-
             <?php if ($user): ?>
                 <div class="user-profile" data-user-id="<?=$user->getId()?>">
                     <div class="avatar">
                         <?php if ($user->getAvatarPath()): ?>
-                            <img src="/uploads/<?php echo htmlspecialchars($user->getAvatarPath()); ?>"
-                                alt="Avatar" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
+                            <img src="/uploads/<?php echo htmlspecialchars($user->getAvatarPath()); ?>"alt="Avatar">
                         <?php else: ?>
                             <?php echo htmlspecialchars(substr($user->getFirstName(), 0, 1) . substr($user->getLastName(), 0, 1)); ?>
                         <?php endif; ?>
@@ -79,7 +77,7 @@
                 </div>
 
                 <div class="btn-group">
-                    <a href="/signup" class="btn-back" style="text-align:center;display:block;text-decoration:none;">← Back</a>
+                    <a href="/" class="btn-back" style="text-align:center;display:block;text-decoration:none;">← Back</a>
                     <button class="btn-edit">Edit profile</button>
                     <button class="btn-apply">Save changes</button>
                 </div>
@@ -89,7 +87,7 @@
             <?php else: ?>
                 <div style="text-align:center;padding:20px;color:var(--color-text-secondary);">
                     <p>User not found</p>
-                    <a href="/signup" class="btn-primary" style="text-align:center;display:block;text-decoration:none;margin-top:20px;">
+                    <a href="/" class="btn-primary" style="text-align:center;display:block;text-decoration:none;margin-top:20px;">
                         ← Back
                     </a>
                 </div>

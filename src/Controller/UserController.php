@@ -32,6 +32,18 @@ final class UserController extends AbstractController
         $this->userTable = new UserTable($pdo);
     }
 
+    #[Route('/', name: 'users', methods: ['GET'])]
+    public function index() {
+        $users = $this->userTable->getAll();
+        if (ob_get_level()) {
+            ob_clean();
+        } 
+        ob_start();
+        require __DIR__ . '/../View/users.php';
+        $html = ob_get_clean();
+        return new HttpFoundationResponse($html);
+    }
+
     #[Route('/signup', name: 'user_signup', methods: ['GET'])]
     public function signup(): HttpFoundationResponse {
         if (ob_get_level()) {
@@ -49,7 +61,7 @@ final class UserController extends AbstractController
         if (ob_get_level()) {
             ob_clean();
         }   
-        ob_start();
+        ob_start(); 
         require __DIR__ . '/../View/profile.php';
         $html = ob_get_clean();
     
@@ -154,7 +166,7 @@ final class UserController extends AbstractController
         }
     }
 
-    #[Route('/profile/{id}/delete', name: 'user-delete', methods: ['DELETE', 'POST'])]
+    #[Route('/profile/{id}/delete', name: 'user-delete', methods: ['DELETE', 'POST', 'GET'])]
     public function delete(int $id): JsonResponse
     {
         $isDeleted = $this->userTable->delete($id);
