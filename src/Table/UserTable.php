@@ -2,11 +2,13 @@
 
 namespace App\Table;
 use App\Model\User;
+use DateTime;
+use Exception;
 use PDO;
 use PDOException;
 
 class UserActionResault {
-    public function __construct(bool $success, string $message, bool $serverError = true) {
+    public function __construct(bool $success, string $message, bool $serverError = false) {
         $this->success = $success;
         $this->message = $message;
         $this->serverError = $serverError;
@@ -82,14 +84,34 @@ class UserTable
         return $user;
     }
 
-    function edit(int $id, array $updateUserData): UserActionResault {
+    function updateAvatar(int $userId, $updatedPath): UserActionResault {
+        $updateQuery = 'UPDATE user SET avatar_path=:avatar_path';
+        $stmt = $this->pdo->prepare($updateQuery);
+        
+        try {
+            $stmt->execute([':avatar_path' => $updatedPath]);
+            return new UserActionResault(true, 'Avatar has been updated');
+        } catch (PDOException $ex) {
+            return new UserActionResault(false, $ex->getMessage(), true);
+        }
+    }
+
+    function update(int $id, array $updateUserData): UserActionResault {
         $getQuery = 'SELECT * FROM user WHERE user_id=:user_id';
         $stmt = $this->pdo->prepare($getQuery);
         $stmt->execute([':user_id' => $id]);
         $userData = $stmt->fetch(PDO::FETCH_ASSOC);
-        
+
+
+        $sourceDate = $updateUserData['birth_date'];
+        try {
+            $updateUserData['birth_date'] = DateTime::createFromFormat('d.m.Y', $sourceDate)->format('Y-m-d');
+        } catch (Exception $ex) {
+            return new UserActionResault(false, 'Time format error');
+        }
+
         if (!$userData) {
-            return new UserActionResault(false, 'User not found', false);
+            return new UserActionResault(false, 'User not found');
         }
     
         $updateQuery = 'UPDATE user SET ';

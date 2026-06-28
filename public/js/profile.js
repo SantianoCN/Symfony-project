@@ -6,6 +6,15 @@ function hideInputs(element) {
     element.style.display = 'none';
 }
 
+async function uploadAvatarFile(userId, file) {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    return fetch(`/profile/${userId}/upload-avatar`, {
+        method: 'POST',
+        body: formData
+    });  
+}
+
 async function applyBtnHandler() {
     const userProfileElement = document.querySelector('.user-profile');
     let userId = userProfileElement.dataset.userId;
@@ -21,7 +30,7 @@ async function applyBtnHandler() {
     const email = document.querySelector('.info-item_email__input').value; 
     const phone = document.querySelector('.info-item_phone__input').value; 
     const birthday = document.querySelector('.info-item_birthday__input').value; 
-    const avatar = document.querySelector('.info-item_avatar__input').files[0]; 
+    const avatarFile = document.querySelector('.info-item_avatar__input').files[0]; 
 
     const userData = {
         first_name: firstname,
@@ -30,26 +39,41 @@ async function applyBtnHandler() {
         gender: gender,
         email: email,   
         phone: phone,
-        birth_date: birthday,
-        avatar: avatar
+        birth_date: birthday
     };
 
+    const updateUserDataPromise = await fetch('/profile/' + userId + '/edit', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(userData)
+    });
+
+    let uploadAvatarPromise = Promise.resolve(null);
+    if (avatarFile) {
+        uploadAvatarPromise = uploadAvatarFile(userId, avatarFile);
+    }
+
     try {
-        const response = await fetch('/profile/' + userId + '/edit', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(userData)
-        }).then(response => response.json())
-        .then(result => {
-            console.log('Success POST:', result);
-        })
-        .catch(error => {
-            console.error('Error:', error.message);
-        });
+        const [updatedUserDataResponse, uploadAvatarResponse] = await Promise.all([
+            updateUserDataPromise,
+            uploadAvatarPromise
+        ]);
+
+        if (!updatedUserDataResponse.ok) {
+            const err = await profileResponse.json();
+            throw new Error(err.message || 'Failed to update profile');
+        }
+
+        if (uploadAvatarResponse && !uploadAvatarResponse.ok) {
+            const err = await avatarResponse.json();
+            throw new Error(err.message || 'Failed to upload avatar');
+        }
+
+        window.location.href = `/profile/${userId}`;
     } catch (error) {
-        alert('Error: ' + error.message);
+        console.log(error.message);
     }
 }
 
@@ -107,8 +131,10 @@ document.addEventListener('DOMContentLoaded', () => {
             applyBtn.style.display = 'none';
             deleteBtn.style.display = 'none';
             elements.forEach(element => {
+                if (!element.className.includes('avatar')) {
                 const hisLabel = document.querySelector('.' + element.className.replace('__input', '__p'));
                 hisLabel.style.display = 'block';
+                }
                 hideInputs(element);
             });
             backBtn.style.display = 'block'

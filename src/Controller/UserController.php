@@ -65,7 +65,7 @@ final class UserController extends AbstractController
 
         $mime = $file->getMimeType();
         if ($mime === null || !isset(UserController::ALLOWED_TYPES[$mime])) {
-            throw new FileException('File must have the MIME type .png');
+            throw new FileException('File must have the MIME type .png/.jpeg/.gif');
         }
 
         $extension = UserController::ALLOWED_TYPES[$mime];
@@ -87,8 +87,50 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('user_profile', ['id' => $userId]);
     }
 
+    public function findAvatarById(string $dir, int $id, string $filename) {
+        foreach (UserController::ALLOWED_TYPES as $ext) {
+            $filePath = $dir . $filename . $id . $ext;
+            if (file_exists($filePath)) {
+                return $filePath;
+            } 
+        }
+        return null;
+    }
+
+    #[Route('/profile/{id}/upload-avatar', name: 'upload_avatar', methods: ['POST', 'PUT'])]
+    public function uploadAvatar(Request $request, int $id): JsonResponse {
+        $file = $request->files->get('avatar');
+        if (!$file->isValid()) {
+            throw new FileNotFoundException('Upload error: ' . $file->getErrorMessage());
+        }
+
+        $mime = $file->getMimeType();
+        if ($mime === null || !isset(UserController::ALLOWED_TYPES[$mime])) {
+            throw new FileException('File must have the MIME type .png/.jpeg/.gif');
+        }
+        
+        $fileDir = __DIR__ . '/../../public/uploads/';
+        $filePath = $this->findAvatarById($fileDir, $id, 'avatar');
+        if ($filePath) {
+            unlink($filePath);
+        }
+
+        $filePath = $file->getPathname();
+        $content = file_get_contents($filePath);
+        $filePath =  'avatar' . $id . UserController::ALLOWED_TYPES[$mime];
+        $fullPath = $fileDir . $filePath;
+        file_put_contents($fullPath, $content);
+
+        $result = $this->userTable->updateAvatar($id, $filePath);
+
+        return new JsonResponse([
+            'success' => $result->success,
+            'message' => $result->message
+        ], $result->success ? 200 : ($result->serverError ? 500 : 404));
+    }
+
     #[Route('/profile/{id}/edit')]
-    public function edit(Request $request, int $id) : JsonResponse {
+    public function edit(Request $request, int $id): JsonResponse {
         $json = $request->getContent();
         $data = json_decode($json, true);
         
@@ -98,7 +140,7 @@ final class UserController extends AbstractController
                 'message' => 'Bad request'
             ], 400);
         }
-        $result = $this->userTable->edit($id, $data);
+        $result = $this->userTable->update($id, $data);
         if ($result->success) {
             return new JsonResponse([
                 'success' => true, 

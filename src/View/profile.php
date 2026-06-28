@@ -72,7 +72,7 @@
                         <input class="info-item_phone__input" name="firstname" type="tel">
                     </div>
                     <div class="info-item">
-                        <span class="label-avatar">Avatar</span>
+                        <span class="label-avatar">Replace avatar</span>
                         <p class="info-item_avatar__p"><?php echo htmlspecialchars($user->getAvatarPath() ?: '—'); ?></p>
                         <input class="info-item_avatar__input" name="avatar" type="file" accept="image/png, image/jpeg, image/gif" placeholder="upload file (.png)">
                     </div>
