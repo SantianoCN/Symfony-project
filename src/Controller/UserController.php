@@ -71,8 +71,8 @@ final class UserController extends AbstractController
     #[Route('/register', name: 'user_register', methods: ['POST'])]
     public function register(Request $request): RedirectResponse {
         $file = $request->files->get('avatar');
-        if (!$file->isValid()) {
-            throw new FileNotFoundException('Upload error: ' . $file->getErrorMessage());
+        if (!$file || !$file->isValid()) {
+            throw new FileNotFoundException('File is required');
         }
 
         $mime = $file->getMimeType();
@@ -112,7 +112,7 @@ final class UserController extends AbstractController
     #[Route('/profile/{id}/upload-avatar', name: 'upload_avatar', methods: ['POST', 'PUT'])]
     public function uploadAvatar(Request $request, int $id): JsonResponse {
         $file = $request->files->get('avatar');
-        if (!$file->isValid()) {
+        if (!$file || !$file->isValid()) {
             throw new FileNotFoundException('Upload error: ' . $file->getErrorMessage());
         }
 
@@ -170,6 +170,7 @@ final class UserController extends AbstractController
     public function delete(int $id): JsonResponse
     {
         $isDeleted = $this->userTable->delete($id);
+
         if ($isDeleted) {
             return new JsonResponse([
                 'success' => true,

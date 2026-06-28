@@ -9,9 +9,9 @@
 <body>
     <div class="container">
         <div class="card">
-            <h2>404 - Страница не найдена</h2>
+            <h2>404 - Not found</h2>
             <a href="/signup" class="btn-back" style="text-decoration: none">
-                ← Вернуться на главную
+                ← Back to main page
             </a>
         </div>
     </div>

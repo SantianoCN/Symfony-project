@@ -16,7 +16,7 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label>First name</label>
-                        <input name="firstname" type="text" placeholder="Ivan">
+                        <input name="firstname" type="text" placeholder="Ivan" require>
                     </div>
                     <div class="form-group">
                         <label>Middle name</label>
@@ -28,7 +28,7 @@
                     </div>
                     <div class="form-group">
                         <label>Gender</label>
-                        <select name="gender">
+                        <select name="gender" require>
                             <option value="">— choice —</option>
                             <option>Man</option>
                             <option>Woman</option>
@@ -36,11 +36,11 @@
                     </div>
                     <div class="form-group">
                         <label>Birthday</label>
-                        <input name="birthday" type="date">
+                        <input name="birthday" type="date" require>
                     </div>
                     <div class="form-group">
                         <label>Email</label>
-                        <input name="email" type="email" placeholder="ivan@example.com">
+                        <input name="email" type="email" placeholder="ivan@example.com" require>
                     </div>
                     <div class="form-group">
                         <label>Phone <span class="optional">additional</span></label>

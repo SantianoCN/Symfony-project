@@ -93,11 +93,14 @@ class UserTable
     }
 
     function updateAvatar(int $userId, $updatedPath): UserActionResault {
-        $updateQuery = 'UPDATE user SET avatar_path=:avatar_path';
+        $updateQuery = 'UPDATE user SET avatar_path=:avatar_path WHERE user_id=:user_id';
         $stmt = $this->pdo->prepare($updateQuery);
         
         try {
-            $stmt->execute([':avatar_path' => $updatedPath]);
+            $stmt->execute([
+                ':user_id' => $userId,
+                ':avatar_path' => $updatedPath
+            ]);
             return new UserActionResault(true, 'Avatar has been updated');
         } catch (PDOException $ex) {
             return new UserActionResault(false, $ex->getMessage(), true);
