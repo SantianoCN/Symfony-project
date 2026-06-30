@@ -33,13 +33,13 @@ async function applyBtnHandler() {
     const avatarFile = document.querySelector('.info-item_avatar__input').files[0]; 
 
     const userData = {
-        first_name: firstname,
-        middle_name: middlename,
-        last_name: lastname,
+        firstname: firstname,
+        middlename: middlename,
+        lastname: lastname,
         gender: gender,
         email: email,   
         phone: phone,
-        birth_date: birthday
+        birthday: birthday
     };
 
     const updateUserDataPromise = await fetch('/profile/' + userId + '/edit', {

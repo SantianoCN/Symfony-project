@@ -1,8 +1,8 @@
 <?php
 
 /**
- * @var \App\Model\User|null $users
- * @var \App\Model\User|null $user
+ * @var \App\Entity\User|null $users
+ * @var \App\Entity\User|null $user
  */
 ?>
 <!DOCTYPE html>
@@ -22,13 +22,13 @@
             <figure class="user-control">
                 <div class="user-profile">
                     <div class="mini-avatar">
-                        <img src="/uploads/<?= $user['avatar_path'] ?>" alt="avatar">
+                        <img src="/uploads/<?= $user->getAvatarPath() ?>" alt="avatar">
                     </div>
                 </div>
                 <div class="user-control_group">
                     <a class="user-link" style="width: 16rem; text-wrap: nowrap; overflow:hidden; text-align:left;"
-                        href="/profile/<?= $user['user_id'] ?>"><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) ?></a>
-                    <a class="btn-delete" href="/profile/<?= $user['user_id'] ?>/delete">Delete</a>
+                        href="/profile/<?= $user->getId() ?>"><?= htmlspecialchars($user->getFirstName() . ' ' . $user->getLastName()) ?></a>
+                    <a class="btn-delete" href="/profile/<?= $user->getId() ?>/delete">Delete</a>
                 </div>
             </figure>
         <?php endforeach; ?>

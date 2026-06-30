@@ -5,36 +5,32 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use App\Services\DatabaseService as ServicesDatabaseService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
-use App\Table\UserTable;
-use App\Model\User;
+use App\Entity\User;
+use App\Repository\UserRepository;
+use DateFormatter;
+use DateTime;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
-use File;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Flex\Response;
+use App\Service\AvatarService;
 
 final class UserController extends AbstractController
 {
-    private UserTable $userTable;
+    private UserRepository $userRepository;
+    private AvatarService $avatarService;
 
-    private const ALLOWED_TYPES = [
-        'image/png' => '.png',
-        'image/jpeg' => '.jpg',
-        'image/gif' => '.gif'
-    ];
-
-    public function __construct(ServicesDatabaseService $databaseService)
+    public function __construct(UserRepository $userRepository, 
+        AvatarService $avatarService)
     {
-        $pdo = $databaseService->connectDatabase();
-        $this->userTable = new UserTable($pdo);
+        $this->userRepository = $userRepository;
+        $this->avatarService = $avatarService;
     }
 
     #[Route('/', name: 'users', methods: ['GET'])]
     public function index() {
-        $users = $this->userTable->getAll();
+        $users = $this->userRepository->findAll();
         if (ob_get_level()) {
             ob_clean();
         } 
@@ -57,7 +53,7 @@ final class UserController extends AbstractController
 
     #[Route('/profile/{id}', name: 'user_profile', methods: ['GET'])]
     public function profile(int $id): HttpFoundationResponse {
-        $user = $this->userTable->find($id);
+        $user = $this->userRepository->find($id);
         if (ob_get_level()) {
             ob_clean();
         }   
@@ -76,69 +72,64 @@ final class UserController extends AbstractController
         }
 
         $mime = $file->getMimeType();
-        if ($mime === null || !isset(UserController::ALLOWED_TYPES[$mime])) {
+        if ($mime === null || !isset(AvatarService::ALLOWED_TYPES[$mime])) {
             throw new FileException('File must have the MIME type .png/.jpeg/.gif');
         }
 
-        $extension = UserController::ALLOWED_TYPES[$mime];
-        $filePath = $file->getPathname();
-        $uploadDir = __DIR__ . '/../../public/uploads/';
-
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0777, true);
+        $formatDate = DateFormatter::isValidDateStr($request->request->get('birthday'));
+        if (!$formatDate) {
+            $this->addFlash('error', 'Unavailable birthday date format');
+            return $this->redirect('user_signup');
         }
-
-        $fileName = 'avatar';
-        $request->request->set('avatar', $fileName . $extension);
-        $user = User::createFromRequest($request);
-        $userId = $this->userTable->save($user);
-
-        $fileContent = file_get_contents($filePath);
-        file_put_contents($uploadDir . $fileName . $userId . $extension, $fileContent);
         
-        return $this->redirectToRoute('user_profile', ['id' => $userId]);
-    }
+        $user = new User();
+        $user->setFirstName($request->request->get('firstname'));
+        $user->setMiddleName($request->request->get('middlename'));
+        $user->setLastName($request->request->get('lastname'));
+        $user->setGender($request->request->get('gender'));
+        $user->setEmail($request->request->get('email'));
+        $user->setBirthDate($formatDate);
+        $this->userRepository->save($user);
 
-    public function findAvatarById(string $dir, int $id, string $filename) {
-        foreach (UserController::ALLOWED_TYPES as $ext) {
-            $filePath = $dir . $filename . $id . $ext;
-            if (file_exists($filePath)) {
-                return $filePath;
-            } 
-        }
-        return null;
+        $this->avatarService->upload($user, $file);
+        $this->userRepository->save($user);
+        
+        return $this->redirectToRoute('user_profile', ['id' => $user->getId()]);
     }
 
     #[Route('/profile/{id}/upload-avatar', name: 'upload_avatar', methods: ['POST', 'PUT'])]
     public function uploadAvatar(Request $request, int $id): JsonResponse {
         $file = $request->files->get('avatar');
         if (!$file || !$file->isValid()) {
-            throw new FileNotFoundException('Upload error: ' . $file->getErrorMessage());
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Upload error: ' . $file->getErrorMessage()
+            ], 400);
         }
 
         $mime = $file->getMimeType();
-        if ($mime === null || !isset(UserController::ALLOWED_TYPES[$mime])) {
-            throw new FileException('File must have the MIME type .png/.jpeg/.gif');
+        if ($mime === null || !isset(AvatarService::ALLOWED_TYPES[$mime])) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'File must have the MIME type .png/.jpeg/.gif'
+            ], 400);
+        }
+
+        $user = $this->userRepository->find($id);
+        if (!$user) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'User deleted successfully'
+            ], 404);
         }
         
-        $fileDir = __DIR__ . '/../../public/uploads/';
-        $filePath = $this->findAvatarById($fileDir, $id, 'avatar');
-        if ($filePath) {
-            unlink($filePath);
-        }
-
-        $filePath = $file->getPathname();
-        $content = file_get_contents($filePath);
-        $filePath =  'avatar' . $id . UserController::ALLOWED_TYPES[$mime];
-        $fullPath = $fileDir . $filePath;
-        file_put_contents($fullPath, $content);
-
-        $result = $this->userTable->updateAvatar($id, $filePath);
+        $this->avatarService->replace($user, $file);
+        $this->userRepository->save($user);
 
         return new JsonResponse([
-            'success' => $result->success,
-            'message' => $result->message
-        ], $result->success ? 200 : ($result->serverError ? 500 : 404));
+            'success' => true,
+            'message' => 'Avatar has been updated'
+        ], 200);
     }
 
     #[Route('/profile/{id}/edit')]
@@ -152,34 +143,46 @@ final class UserController extends AbstractController
                 'message' => 'Bad request'
             ], 400);
         }
-        $result = $this->userTable->update($id, $data);
-        if ($result->success) {
-            return new JsonResponse([
-                'success' => true, 
-                'message' => $result->message
-            ], 200);
-        } else {
+
+        $formatDate = DateFormatter::isValidDateStr($data['birthday']);
+        if (!$formatDate) {
+            $this->addFlash('error', 'Unavailable birthday date format');
             return new JsonResponse([
                 'success' => false,
-                'message' => $result->message 
-            ], $result->serverError ? 500 : 404);
+                'message' => 'Unavailable birthday date format'
+            ], 400);
         }
+
+        $user = $this->userRepository->find($id);
+        $user->setFirstName($data['firstname']);
+        $user->setMiddleName($data['middlename']);
+        $user->setLastName($data['lastname']);
+        $user->setGender($data['gender']);
+        $user->setEmail($data['email']);
+        $user->setBirthDate($formatDate);
+        $this->userRepository->save($user);
+        
+        return new JsonResponse([
+            'success' => true, 
+            'message' => 'User has been updated'
+        ], 200);
     }
 
     #[Route('/profile/{id}/delete', name: 'user-delete', methods: ['DELETE', 'POST', 'GET'])]
     public function delete(int $id): JsonResponse
     {
-        $isDeleted = $this->userTable->delete($id);
-
-        if ($isDeleted) {
+        $user = $this->userRepository->find($id);
+        if (!$user) {
             return new JsonResponse([
-                'success' => true,
-                'message' => 'User deleted successfully'
-            ]);
+                'success' => false,
+                'message' => 'User not found'
+            ], 404);
         }
+        $this->userRepository->delete($user);
+        
         return new JsonResponse([
-            'success' => false,
-            'message' => 'User not found'
-        ], 404);
+            'success' => true,
+            'message' => 'User deleted successfully'
+        ]);
     }
 }

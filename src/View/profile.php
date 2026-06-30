@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @var \App\Model\User|null $user
+ * @var \App\Entity\User|null $user
  */
 ?>
 <!DOCTYPE html>
@@ -52,11 +52,14 @@
                     <div class="info-item">
                         <span class="label">Gender</span>
                         <p class="info-item_gender__p"><?php echo htmlspecialchars($user->getGender()); ?></p>
-                        <input class="info-item_gender__input" name="firstname" type="text">
+                        <select class="info-item_gender__input" require>
+                            <option>Man</option>
+                            <option>Woman</option>
+                        </select>
                     </div>
                     <div class="info-item">
                         <span class="label">Birthday</span>
-                        <p class="info-item_birthday__p"><?php echo htmlspecialchars(date('d.m.Y', strtotime($user->getBirthday()))); ?></p>
+                        <p class="info-item_birthday__p"><?php echo htmlspecialchars(date('d-m-Y', strtotime($user->getBirthDate()->format('d-m-Y')))); ?></p>
                         <input class="info-item_birthday__input" name="firstname" type="text">
                     </div>
                     <div class="info-item">
