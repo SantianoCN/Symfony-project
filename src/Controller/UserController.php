@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use App\Service\AvatarService;
+use InvalidArgumentException;
 
 final class UserController extends AbstractController
 {
@@ -31,6 +32,21 @@ final class UserController extends AbstractController
     #[Route('/', name: 'users', methods: ['GET'])]
     public function index() {
         $users = $this->userRepository->findAll();
+        if (ob_get_level()) {
+            ob_clean();
+        } 
+        ob_start();
+        require __DIR__ . '/../View/users.php';
+        $html = ob_get_clean();
+        return new HttpFoundationResponse($html);
+    }
+
+    #[Route('/users', name: 'user_search', methods: ['GET'])]
+    public function search(Request $request) {
+        $firstName = $request->query->get('firstname');
+        $users = $this->userRepository->findBy([
+            'firstName' => $firstName
+        ]);
         if (ob_get_level()) {
             ob_clean();
         } 
@@ -71,11 +87,6 @@ final class UserController extends AbstractController
             throw new FileNotFoundException('File is required');
         }
 
-        $mime = $file->getMimeType();
-        if ($mime === null || !isset(AvatarService::ALLOWED_TYPES[$mime])) {
-            throw new FileException('File must have the MIME type .png/.jpeg/.gif');
-        }
-
         $formatDate = DateFormatter::isValidDateStr($request->request->get('birthday'));
         if (!$formatDate) {
             $this->addFlash('error', 'Unavailable birthday date format');
@@ -91,8 +102,13 @@ final class UserController extends AbstractController
         $user->setBirthDate($formatDate);
         $this->userRepository->save($user);
 
-        $this->avatarService->upload($user, $file);
-        $this->userRepository->save($user);
+        try {
+            $this->avatarService->upload($user, $file);
+            $this->userRepository->save($user);
+        } catch (InvalidArgumentException $ex) {
+            $this->addFlash('error', $ex->getMessage());
+            return $this->redirectToRoute('user_signup');
+        }
         
         return $this->redirectToRoute('user_profile', ['id' => $user->getId()]);
     }
@@ -107,14 +123,6 @@ final class UserController extends AbstractController
             ], 400);
         }
 
-        $mime = $file->getMimeType();
-        if ($mime === null || !isset(AvatarService::ALLOWED_TYPES[$mime])) {
-            return new JsonResponse([
-                'success' => false,
-                'message' => 'File must have the MIME type .png/.jpeg/.gif'
-            ], 400);
-        }
-
         $user = $this->userRepository->find($id);
         if (!$user) {
             return new JsonResponse([
@@ -123,8 +131,15 @@ final class UserController extends AbstractController
             ], 404);
         }
         
-        $this->avatarService->replace($user, $file);
-        $this->userRepository->save($user);
+        try {
+            $this->avatarService->replace($user, $file);
+            $this->userRepository->save($user);
+        } catch(InvalidArgumentException $ex) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => $ex->getMessage()
+            ], 400);
+        }
 
         return new JsonResponse([
             'success' => true,

@@ -18,6 +18,13 @@
 <body>
     <div class="container">
         <h2>Users</h2>
+        <form action="/users" method="get">
+            <div class="info-item" style="display: flex; align-content: center;">
+                <input class="search-line" name="firstname" type="text" placeholder="select first name..">
+                <button class="btn-primary" type="submit">search</button>
+            </div>
+        </form>
+        <br>
         <?php foreach ($users as $user): ?>
             <figure class="user-control">
                 <div class="user-profile">

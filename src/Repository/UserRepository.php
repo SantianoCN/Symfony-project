@@ -22,6 +22,7 @@ class UserRepository extends ServiceEntityRepository
             $this->getEntityManager()->flush();
         }
     }
+    
     public function delete(User $user, bool $flush = true) {
         $this->getEntityManager()->remove($user);
         if ($flush) {
